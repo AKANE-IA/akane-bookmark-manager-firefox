@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.local/
+*.log
+*.key
+*.pem
+__pycache__/
+.opencode/
+.agents/
+.codex/
+
+# Local coordination
+AGENTS.md
+CLAUDE.md
