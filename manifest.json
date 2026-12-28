@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "AKANE Bookmark Manager",
+  "version": "0.2.1",
+  "description": "A calm, local-first bookmark manager for Firefox.",
+  "permissions": [
+    "bookmarks",
+    "storage",
+    "activeTab"
+  ],
+  "icons": {
+    "16": "icons/cat-16.png",
+    "32": "icons/cat-32.png",
+    "48": "icons/cat-48.png",
+    "64": "icons/cat-64.png",
+    "96": "icons/cat-96.png",
+    "128": "icons/cat-128.png"
+  },
+  "action": {
+    "default_title": "AKANE Bookmark Manager",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/cat-16.png",
+      "32": "icons/cat-32.png",
+      "48": "icons/cat-48.png",
+      "64": "icons/cat-64.png",
+      "96": "icons/cat-96.png",
+      "128": "icons/cat-128.png"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "bookmark-manager@akane-software",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  }
+}

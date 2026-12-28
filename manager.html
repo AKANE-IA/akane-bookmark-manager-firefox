@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AKANE Bookmark Manager</title><link rel="stylesheet" href="manager.css"></head>
+<body data-akane-view="manager">
+<p id="api-unavailable" class="api-unavailable" role="status" hidden>This Firefox version does not expose the bookmarks API. Use a supported Firefox desktop version to manage bookmarks.</p>
+<div class="shell">
+  <aside class="sidebar" aria-label="Navigation">
+    <div class="sidebar-top"><div class="brand"><img src="icons/cat.svg" alt=""><div><strong>AKANE</strong><span>BOOKMARK MANAGER</span></div></div><button id="mobile-navigation" class="mobile-navigation" type="button" aria-label="Browse folders and categories" aria-expanded="false" aria-controls="sidebar-navigation"><span class="symbol" data-icon="list" aria-hidden="true"></span><span>Browse</span><span class="symbol" data-icon="chevron-down" aria-hidden="true"></span></button></div>
+    <div id="sidebar-navigation" class="sidebar-navigation" data-open="false">
+    <div id="views" class="views" aria-label="Bookmark views"></div>
+    <div class="nav-heading"><span>MY CATEGORIES</span><button id="new-category" title="Create category" type="button" aria-label="Create category"><span class="symbol" data-icon="folder-plus" aria-hidden="true"></span></button></div>
+    <div id="category-list" aria-label="My categories"></div>
+    <div class="nav-heading"><span>FIREFOX FOLDERS</span><button id="new-folder-side" title="Create folder" type="button" aria-label="Create folder"><span class="symbol" data-icon="folder-plus" aria-hidden="true"></span></button></div>
+    <div id="folder-tree" aria-label="Folders"></div>
+    <div class="sidebar-footer"><button id="transfer" class="transfer-button" type="button"><span class="symbol" data-icon="download" aria-hidden="true"></span>Import / export</button>
+    <button id="page-icons" class="page-icons-button" type="button"><span class="symbol" data-icon="bookmark" aria-hidden="true"></span>Page icons</button>
+    <button id="settings" class="settings-button" type="button"><span class="symbol" data-icon="settings" aria-hidden="true"></span>Settings</button>
+    <p class="sidebar-note">Your bookmarks stay in Firefox.</p></div>
+    </div>
+  </aside>
+  <main>
+    <header class="topbar"><div class="search-wrap"><span class="symbol" data-icon="search" aria-hidden="true"></span><input type="search" id="search" aria-label="Search bookmarks" placeholder="Search all bookmarks…"><kbd> / </kbd></div><button id="undo-move" type="button" disabled title="Undo the last move in this session"><span class="symbol" data-icon="undo-2" aria-hidden="true"></span>Undo move</button><button id="new-bookmark" class="primary" type="button"><span class="symbol" data-icon="plus" aria-hidden="true"></span>Add bookmark</button></header>
+    <div id="status" role="status" aria-live="polite" hidden></div>
+    <div id="workspace" class="workspace">
+      <section class="collection" aria-label="Bookmark collection">
+        <nav id="breadcrumb" aria-label="Current location"></nav>
+        <div class="collection-heading"><div><h1 id="heading" tabindex="-1">All bookmarks</h1><p id="count" class="muted"></p></div><div class="view-options"><label class="sr-only" for="sort">Sort</label><select id="sort"><option value="native">Folder order</option><option value="title">Name A–Z</option><option value="recent">Newest first</option></select><div class="segmented" aria-label="Layout"><button type="button" id="list-layout" title="List layout" aria-label="List layout" aria-pressed="true"><span class="symbol" data-icon="list" aria-hidden="true"></span></button><button type="button" id="grid-layout" title="Grid layout" aria-label="Grid layout" aria-pressed="false"><span class="symbol" data-icon="grid-2x2" aria-hidden="true"></span></button></div></div></div>
+        <div class="selection-tools" id="selection-tools" hidden><label><input id="select-all" type="checkbox"> Select all results</label><span id="selected-count"></span><button id="move-selected" type="button"><span class="symbol" data-icon="arrow-up-right" aria-hidden="true"></span>Move</button><button id="delete-selected" type="button"><span class="symbol" data-icon="trash" aria-hidden="true"></span>Delete</button><button id="clear-selected" type="button"><span class="symbol" data-icon="x" aria-hidden="true"></span>Clear</button></div>
+        <nav id="pagination" class="pagination" aria-label="Results pages" hidden><button id="page-prev" type="button">Previous</button><span id="page-range" role="status"></span><button id="page-next" type="button">Next</button></nav><div id="empty" class="empty" hidden></div><div id="items" class="items" aria-label="Bookmarks and folders"></div>
+      </section>
+      <aside id="details" class="details" aria-label="Editor" hidden></aside>
+    </div>
+  </main>
+</div>
+<dialog id="confirm"><div class="dialog-inner"><h2 id="confirm-title"></h2><p id="confirm-text"></p><label id="recursive-label" hidden><input id="recursive" type="checkbox"> Also delete all nested bookmarks and folders</label><div class="actions"><button id="confirm-no" type="button">Cancel</button><button id="confirm-yes" type="button" class="danger">Delete</button></div></div></dialog>
+<script type="module" src="src/responsive.js"></script>
+</body>
+</html>
