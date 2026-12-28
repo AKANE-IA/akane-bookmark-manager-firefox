@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "AKANE Bookmark Manager",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "A calm, local-first bookmark manager for Firefox.",
+  "incognito": "not_allowed",
   "permissions": [
     "bookmarks",
     "storage",

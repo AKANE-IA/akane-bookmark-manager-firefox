@@ -43,6 +43,12 @@ The full-tab manager adapts to wide and compact Firefox windows. Navigation, sea
 
 *Compact-window layout — the same bookmark manager, designed for smaller desktop viewports.*
 
+### Make it yours
+
+![Animated theme preview showing the real AKANE desktop interface switching between light, dark, coral, matcha, sky blue, and lavender appearances](docs/images/themes.gif)
+
+*Choose light or dark mode and your own accent color in Settings. Demonstration bookmarks only.*
+
 ## Try the extension
 
 **Current distribution:** an unsigned development preview for Firefox Desktop. It is not yet listed on Firefox Add-ons (AMO). Normal permanent installation requires [Mozilla signing](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/).
@@ -54,6 +60,8 @@ The full-tab manager adapts to wide and compact Firefox windows. Navigation, sea
 5. Open the AKANE toolbar icon, then choose **Open manager**.
 
 Firefox removes a temporary extension when the browser restarts. You can load it again without disabling browser security settings. See [Mozilla's temporary installation guide](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) for details.
+
+**Private windows:** AKANE is disabled in Firefox private windows and cannot be granted private-window access. Use a regular Firefox window to manage and save bookmarks.
 
 **Compatibility:** Firefox Desktop only (the desktop layout is sized for multiple window resolutions). Firefox for Android does not currently expose the [Bookmarks WebExtension API](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/bookmarks) used by AKANE. Chrome is not supported by this edition.
 
@@ -80,6 +88,7 @@ For individual bookmarks, open the Add or Edit bookmark editor and use **Choose 
 - **Checked moves:** invalid destinations and folder cycles are rejected. **Undo move** applies to the last successful move in the current session only when the relevant structure remains unchanged.
 - **Explicit deletion:** destructive operations require confirmation; a deleted bookmark cannot be restored through move undo.
 - **Reviewed imports:** HTML/JSON imports add to a new folder rather than overwriting your existing collection. Unsupported or unsafe addresses are skipped.
+- **Private-window exclusion:** AKANE does not run in private browsing windows, so its bookmark and local-storage actions cannot be used there.
 - **Minimal permissions:** `bookmarks` manages Firefox bookmarks, `storage` keeps extension-local preferences and metadata, and `activeTab` reads the current page only when explicitly requested through the toolbar action.
 
 ## Privacy
