@@ -43,6 +43,12 @@ The full-tab manager adapts to wide and compact Firefox windows. Navigation, sea
 
 *Compact-window layout — the same bookmark manager, designed for smaller desktop viewports.*
 
+### Make it yours
+
+![Animated theme preview showing the real AKANE desktop interface switching between light, dark, coral, matcha, sky blue, and lavender appearances](docs/images/themes.gif)
+
+*Choose light or dark mode and your own accent color in Settings. Demonstration bookmarks only.*
+
 ## Try the extension
 
 **Current distribution:** an unsigned development preview for Firefox Desktop. It is not yet listed on Firefox Add-ons (AMO). Normal permanent installation requires [Mozilla signing](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/).
