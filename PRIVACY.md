@@ -8,6 +8,10 @@ The extension uses your browser's native bookmark API to read and, on your reque
 
 No data is sent to an AKANE server or to third-party services by the extension. When you select a Firefox HTML export to import page icons, embedded raster image data is matched locally against existing URLs. Remote icon links are ignored, and the icon import does not alter native bookmarks. You may also select a small raster image from your own device in the bookmark editor. Images remain in local browser storage, keyed by bookmark address; bookmarks sharing an address share its local icon. Replacing or removing an icon requires explicitly saving the change. There are no analytics, tracking, advertising, remote assets, external favicon lookups, AI services, or accounts required to use it.
 
+## Private browsing
+
+AKANE is not available in Firefox private windows. Firefox is instructed not to allow this extension to run in private browsing, including through private-window permission preferences. As a result, AKANE's bookmark, active-page and extension-local storage operations are unavailable in a private window. Use a regular Firefox window for AKANE. Firefox's own bookmark behavior is separate from the extension.
+
 ## Backups and browser sync
 
 Exports are local files that you choose to create; they may contain private URLs and titles. Protect them and share them only intentionally. Imported files are processed locally and their accepted items are added to a new folder only after confirmation. Unsafe or unsupported URL schemes are skipped, and partial imports are retained rather than silently deleted.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 — Development preview
+
+- Explicitly disabled extension access in Firefox private windows.
+- Made manager and popup module imports explicit for validation, without changing normal-window functionality or permissions.
+- Clarified the private-browsing restriction in the documentation.
+
 ## 0.2.1 — Development preview
 
 - Improved desktop navigation so folder and category names remain readable at smaller window sizes.

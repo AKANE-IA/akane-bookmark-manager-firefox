@@ -33,12 +33,17 @@ if(toggle&&navigation){
     }
   });
 }
-if(typeof globalThis.browser?.bookmarks?.getTree!=='function'){
+const privateWindow=globalThis.browser?.extension?.inIncognitoContext===true;
+if(privateWindow||typeof globalThis.browser?.bookmarks?.getTree!=='function'){
+  if(privateWindow)document.getElementById('api-unavailable').textContent='AKANE is not available in private windows. Open a regular Firefox window.';
   document.getElementById('api-unavailable').hidden=false;
   const content=document.querySelector(view==='manager'?'.shell':'.popup-actions');
   if(content)content.hidden=true;
 }else{
-  try{await import(view==='manager'?'./manager.js':'./popup.js')}
+  try{
+    if(view==='manager')await import('./manager.js');
+    else if(view==='popup')await import('./popup.js');
+  }
   catch(error){
     const status=document.getElementById(view==='manager'?'status':'popup-status');
     if(status){status.hidden=false;status.classList.add('error');status.textContent='Could not load the bookmark manager. Reload this page and check that Firefox bookmarks are available.'}
