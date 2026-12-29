@@ -117,4 +117,4 @@ AKANE Bookmark Manager is open-source software released under the [MIT License](
 
 Interface icons include a vendored subset of [Lucide](https://lucide.dev/) under their upstream license notices; see [the bundled notices](icons/lucide/NOTICE.md) and [license text](icons/lucide/LICENSE.txt). AKANE's cat artwork is part of the project.
 
-Built by **AKANE Software**.
+Built by **AKANE & Miquiliztli**.
