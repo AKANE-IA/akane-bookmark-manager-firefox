@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3 — Local candidate
+
+- The selection toolbar now stays visible while scrolling long lists and keeps **Undo move** within reach after a move.
+- Added batch **Tags** for selected bookmarks, with explicit add and remove modes.
+
 ## 0.2.2 — Development preview
 
 - Explicitly disabled extension access in Firefox private windows.

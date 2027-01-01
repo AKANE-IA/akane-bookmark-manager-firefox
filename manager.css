@@ -180,3 +180,9 @@ h1,h2,h3{overflow-wrap:anywhere}
   .topbar .search-wrap{flex:1 1 220px}
   .topbar>button{width:auto;flex:0 0 auto;padding-inline:12px}
 }
+
+.selection-tools{position:sticky;top:0;z-index:5;border-color:var(--muted);box-shadow:0 6px 14px #0003}
+.selection-tools button{background:var(--surface)}.selection-tools button:hover:not(:disabled){background:var(--hover)}
+#items :is(button,input){scroll-margin-top:var(--selection-offset,0px)}
+@media(min-width:1101px){.details.selection-editor{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto}}
+#tag-dialog{width:440px}.tag-mode{display:flex;flex-wrap:wrap;gap:4px 16px;border:0;padding:0;margin:0 0 12px}.tag-mode legend{color:var(--muted);font-size:12px;font-weight:650;padding:0}.dialog-inner .tag-mode label{display:flex;align-items:center;gap:6px;min-height:44px;margin:0}#tag-dialog .field{display:grid;margin-bottom:8px}#tag-error{min-height:18px;margin-bottom:8px}

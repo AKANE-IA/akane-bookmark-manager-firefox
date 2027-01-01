@@ -32,7 +32,7 @@
 | --- | --- |
 | **Native folders and categories.** Browse your folder hierarchy, create folders, and pin writable folders as top-level shortcuts in **My categories**. | **Fast local search.** Search bookmark titles, addresses, domains, tags, and folder paths. Check duplicate matches before saving. |
 | **Move without friction.** Drag bookmarks, multiple selections, or whole folders into another folder. Use the Move action when you prefer not to drag. | **Save smarter.** Add a bookmark using a full address or a bare domain, and create a destination folder from the editor without losing your draft. |
-| **Favorites, tags and recent items.** Give your collection a second way to browse beyond its folder structure. | **Your preferred view.** Switch between list and grid, sort bookmarks, and use light, dark, or system appearance with a custom accent. |
+| **Favorites, tags and recent items.** Give your collection a second way to browse beyond its folder structure, and add or remove tags across selected bookmarks. | **Your preferred view.** Switch between list and grid, sort bookmarks, and use light, dark, or system appearance with a custom accent. |
 | **Local backups.** Export standard bookmark HTML or a JSON backup. Preview an import, choose the parent, and add the reviewed items as a separate folder. | **Page icons.** Reuse compatible icons from a locally exported Firefox HTML bookmark file, or choose an image from your device. Missing icons use clean local fallback symbols. |
 
 ## Built for your desktop

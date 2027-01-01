@@ -3,8 +3,10 @@ import {runSearchTests} from './search.test.js';
 import {runTransferTests} from './transfer.test.js';
 import {runUndoTests} from './undo.test.js';
 import {runFaviconTests} from './favicons.test.js';
+import {runTagTests} from './tags.test.js';
+import {runManagerTests} from './manager.test.js';
 
-const suites = [['bookmarks',runBookmarkTests],['search',runSearchTests],['transfer',runTransferTests],['undo',runUndoTests],['favicons',runFaviconTests]];
+const suites = [['bookmarks',runBookmarkTests],['search',runSearchTests],['transfer',runTransferTests],['undo',runUndoTests],['favicons',runFaviconTests],['tags',runTagTests],['manager',runManagerTests]];
 const result = {};
 for (const [name,run] of suites) {
   try {
