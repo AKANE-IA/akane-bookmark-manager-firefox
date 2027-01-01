@@ -76,7 +76,8 @@ h1,h2,h3{overflow-wrap:anywhere}
 .items.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,212px),1fr))}
 .item-title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35}
 .url{overflow-wrap:anywhere}
-.popup-body{width:min(320px,100vw);min-width:0;max-width:100%;min-height:0;padding:clamp(12px,4vw,16px);margin-inline:auto}
+.popup-root{width:320px;min-width:320px}
+.popup-body{width:320px;min-width:320px;min-height:0;padding:16px}
 .popup-body .brand{padding:0 0 15px}
 .popup-actions{display:grid;gap:8px}
 .popup-actions button{width:100%;min-height:44px;white-space:normal}
