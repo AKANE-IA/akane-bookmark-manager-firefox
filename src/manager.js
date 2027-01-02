@@ -3,7 +3,8 @@ import {buildSearchIndex,searchBookmarks,findDuplicates,suggestFolders} from './
 
 import {exportBookmarksHtml,exportBackupJson,previewImport,importIntoNewFolder,extractEmbeddedBookmarkIcons} from './transfer.js';
 import {captureMoveUndo,completeMoveUndo,undoMove} from './undo.js';
-import {safeFaviconData,normalizeIconUrl,mergePageIcons,readLocalFavicon,setPageIcon} from './favicons.js';
+import {safeIconValue,normalizeIconUrl,mergePageIcons,readLocalFavicon,setPageIcon} from './favicons.js';
+import {createAkaneGallery,setIconSource,refreshIconThemes} from './akane-gallery.js';
 import {parseTags,updateStoredTags} from './tags.js';
 
 const api=browser, service=createBookmarkService(api.bookmarks);
@@ -56,6 +57,7 @@ const usable=id=>Boolean((folderBy(id)||bookmarkBy(id))&&lookup(id)?.type!=='sep
 function applyAppearance(){
   const theme=state.appearance.theme==='system'?(systemTheme.matches?'dark':'light'):state.appearance.theme;
   document.documentElement.dataset.theme=theme;
+  refreshIconThemes();
   const accent=/^#[0-9a-f]{6}$/i.test(state.appearance.accent)?state.appearance.accent:'#ec8e7f';
   document.documentElement.style.setProperty('--accent',accent);
   const rgb=accent.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
@@ -271,9 +273,9 @@ function renderRows(items){
     const url=safeURL(row.url),icon=el('span','','item-icon'+(kind==='folder'?' folder-icon':''));
     icon.setAttribute('aria-hidden','true');
     const fallback=kind==='folder'?'folder':url?'link':'bookmark';
-    const key=kind==='bookmark'?normalizeIconUrl(row.url):null, data=key?safeFaviconData(state.pageIcons[key]):null;
+    const key=kind==='bookmark'?normalizeIconUrl(row.url):null, data=key?safeIconValue(state.pageIcons[key]):null;
     if(data){
-      const picture=el('img','','page-favicon');picture.alt='';picture.referrerPolicy='no-referrer';picture.addEventListener('error',()=>icon.replaceChildren(symbol(fallback)),{once:true});picture.src=data;icon.append(picture);
+      const picture=el('img','','page-favicon');picture.alt='';picture.referrerPolicy='no-referrer';picture.addEventListener('error',()=>icon.replaceChildren(symbol(fallback)),{once:true});setIconSource(picture,data);icon.append(picture);
     }else icon.append(symbol(fallback));
     const content=el('div','','item-content');
     const title=btn(row.title||'Untitled',()=>kind==='folder'?navigate('folder',row.id):openBookmark(row),kind==='folder'?'Open folder '+row.title:'Open '+row.title);title.className='item-title';title.disabled=kind==='bookmark'&&!url;title.title=row.title||'Untitled';
@@ -452,21 +454,27 @@ async function performUndo(){
 function closeEditor(){state.editor=null;$('details').hidden=true;$('details').replaceChildren()}
 function renderBookmarkIconField(form,editor,url){
   const section=el('section','','transfer-block page-icon-block');
-  section.append(el('h3','Page icon'),el('p','Firefox keeps its own icon cache private. Use Page icons or Import / export to add existing icons in bulk, or choose a local image here. No sites are contacted. Identical bookmark addresses share this icon.','helper'));
+  section.append(el('h3','Page icon'),el('p','Firefox keeps its own icon cache private. Use Page icons or Import / export to add existing icons in bulk, or pick an AKANE icon or local image here (enter a website address first). No sites are contacted. Identical bookmark addresses share this icon.','helper'));
   const preview=el('span','','item-icon'),picture=el('img','','page-favicon');picture.alt='Local icon preview';picture.referrerPolicy='no-referrer';
   picture.addEventListener('error',()=>{if(picture.parentNode===preview)preview.replaceChildren(symbol('link'))});section.append(preview);
-  const label=el('label','Choose local icon (optional)','field'),file=el('input');file.id='bookmark-icon-file';file.type='file';file.accept='.png,.ico,.jpg,.jpeg,.gif,.webp,image/png,image/x-icon,image/vnd.microsoft.icon,image/jpeg,image/gif,image/webp';label.append(file);section.append(label);
+  const gallery=createAkaneGallery((value,name)=>{
+    if(state.busy||!key())return;
+    token++;reading=false;pending=value;file.value='';selectionKey=key();feedback.textContent=name+' selected. Save the bookmark to apply it.';feedback.classList.remove('error');update();editor.updateControls?.();
+  });
+  section.append(gallery.element);
+  const label=el('label','Or choose a local image (optional)','field'),file=el('input');file.id='bookmark-icon-file';file.type='file';file.accept='.png,.ico,.jpg,.jpeg,.gif,.webp,image/png,image/x-icon,image/vnd.microsoft.icon,image/jpeg,image/gif,image/webp';label.append(file);section.append(label);
   const feedback=el('p','','helper');feedback.setAttribute('role','status');section.append(feedback);
   let pending,selectionKey=null,reading=false,token=0;
   const key=()=>normalizeIconUrl(normalizeBookmarkURL(url.value)?.href);
-  const existing=()=>key()?safeFaviconData(state.pageIcons[key()]):null;
+  const existing=()=>key()?safeIconValue(state.pageIcons[key()]):null;
   const remove=btn('Use default icon',()=>{pending=null;file.value='';selectionKey=key();feedback.textContent='The default icon will be used when you save.';feedback.classList.remove('error');update()});
   remove.id='bookmark-icon-remove';
   const reset=btn('Keep current icon',()=>{pending=undefined;file.value='';selectionKey=key();feedback.textContent='';feedback.classList.remove('error');update()});
   section.append(remove,reset);form.append(section);
   function update(){
     const address=key(),data=pending===undefined?existing():pending;
-    if(data){if(picture.parentNode!==preview)preview.replaceChildren(picture);if(picture.src!==data)picture.src=data}else if(picture.parentNode===preview||!preview.firstChild)preview.replaceChildren(symbol('link'));
+    if(data){if(picture.parentNode!==preview)preview.replaceChildren(picture);setIconSource(picture,data)}else if(picture.parentNode===preview||!preview.firstChild)preview.replaceChildren(symbol('link'));
+    gallery.update({disabled:state.busy||reading||!address,value:data});
     file.disabled=state.busy||reading||!address;remove.disabled=state.busy||reading||!data;reset.disabled=state.busy||reading||pending===undefined;
   }
   url.addEventListener('input',()=>{

@@ -4,6 +4,7 @@
 
 - The selection toolbar now stays visible while scrolling long lists and keeps **Undo move** within reach after a move.
 - Added batch **Tags** for selected bookmarks, with explicit add and remove modes.
+- Added **AKANE Icons**: a gallery of 84 packaged Mono and Flat icons in the Add and Edit bookmark icon field, with search and light/dark variants.
 
 ## 0.2.2 — Development preview
 
