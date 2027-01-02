@@ -1,5 +1,5 @@
 import {createBookmarkService} from './bookmarks.js';
-import {safeFaviconData,normalizeIconUrl,mergePageIcons} from './favicons.js';
+import {safeFaviconData,safeIconValue,normalizeIconUrl,mergePageIcons} from './favicons.js';
 const api=browser, service=createBookmarkService(api.bookmarks), status=document.querySelector('#popup-status');
 const save=document.querySelector('#save-active');
 function safe(url){try{return ['http:','https:'].includes(new URL(url).protocol)}catch{return false}}
@@ -26,7 +26,7 @@ save.addEventListener('click',async()=>{
         status.textContent=result.icons[key]?'Page and local icon saved in Firefox.':'Page saved in Firefox. Local icon storage is full.';
       }else if(key){
         const {pageIcons}=await api.storage.local.get('pageIcons');
-        if(!safeFaviconData(pageIcons?.[key]))status.textContent='Page saved in Firefox. Its icon was not supplied locally; use Page icons or Edit bookmark in AKANE to add it.';
+        if(!safeIconValue(pageIcons?.[key]))status.textContent='Page saved in Firefox. Its icon was not supplied locally; use Page icons or Edit bookmark in AKANE to add it.';
       }
     }catch{status.textContent='Page saved in Firefox. Its local page icon could not be stored.'}
   }catch(e){status.textContent=e?.message||'Could not save page.'}

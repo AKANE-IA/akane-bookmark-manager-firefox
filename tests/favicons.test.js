@@ -1,4 +1,5 @@
-import { mergePageIcons, normalizeIconUrl, safeFaviconData, faviconDataFromBytes, setPageIcon } from "../src/favicons.js";
+import { mergePageIcons, normalizeIconUrl, safeFaviconData, faviconDataFromBytes, setPageIcon, safeIconValue, akaneIconValue, iconSource } from "../src/favicons.js";
+import { AKANE_ICONS } from "../src/akane-icon-catalog.js";
 import { extractEmbeddedBookmarkIcons } from "../src/transfer.js";
 
 function assert(condition, message) {
@@ -199,6 +200,23 @@ export function runFaviconTests() {
     assertDeepEqual(setPageIcon(replaced, first, null), { [next]: GIF_DATA_URL }, "removal preserves other addresses");
     assertThrows(() => setPageIcon(original, first, "https://remote.example/icon.png"), null, "remote icon is rejected");
     assertThrows(() => setPageIcon(original, "javascript:alert(1)", GIF_DATA_URL), null, "unsafe bookmark is rejected");
+  });
+
+  test("AKANE icon references are limited to the packaged catalog", () => {
+    assertEqual(AKANE_ICONS.length, 84, "catalog size");
+    assertEqual(new Set(AKANE_ICONS.map(icon => icon.id)).size, 84, "catalog IDs are unique");
+    const url = "https://example.com/";
+    const stored = setPageIcon({}, url, akaneIconValue("mono-code"));
+    assertEqual(stored[url], "akane:mono-code", "reference is stored");
+    assertEqual(mergePageIcons(stored, { [url]: PNG_DATA_URL }).icons[url], "akane:mono-code", "an import keeps the chosen icon");
+    assertEqual(iconSource(stored[url], "light"), "icons/akane/mono-code-light.svg", "light variant");
+    assertEqual(iconSource(stored[url], "dark"), "icons/akane/mono-code-dark.svg", "dark variant");
+    assertEqual(iconSource(PNG_DATA_URL, "dark"), PNG_DATA_URL, "raster icons are unchanged");
+    for (const value of ["akane:unknown", "akane:../cat", "akane:", "AKANE:mono-code"]) {
+      assertEqual(safeIconValue(value), null, "rejected: " + value);
+      assertThrows(() => setPageIcon({}, url, value), null, "cannot store " + value);
+    }
+    assertEqual(safeFaviconData("akane:mono-code"), null, "imported image data cannot be a reference");
   });
 
   test("normalizeIconUrl returns canonical HTTP(S) URLs and preserves path, query and hash", () => {

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <strong>Firefox Desktop · Manifest V3 · Free · Development preview</strong><br>
+  <strong>Firefox Desktop · Manifest V3 · Free · MIT</strong><br>
   <a href="LICENSE"><img src="docs/images/mit-license.svg" alt="License: MIT"></a>
 </p>
 
@@ -32,8 +32,8 @@
 | --- | --- |
 | **Native folders and categories.** Browse your folder hierarchy, create folders, and pin writable folders as top-level shortcuts in **My categories**. | **Fast local search.** Search bookmark titles, addresses, domains, tags, and folder paths. Check duplicate matches before saving. |
 | **Move without friction.** Drag bookmarks, multiple selections, or whole folders into another folder. Use the Move action when you prefer not to drag. | **Save smarter.** Add a bookmark using a full address or a bare domain, and create a destination folder from the editor without losing your draft. |
-| **Favorites, tags and recent items.** Give your collection a second way to browse beyond its folder structure. | **Your preferred view.** Switch between list and grid, sort bookmarks, and use light, dark, or system appearance with a custom accent. |
-| **Local backups.** Export standard bookmark HTML or a JSON backup. Preview an import, choose the parent, and add the reviewed items as a separate folder. | **Page icons.** Reuse compatible icons from a locally exported Firefox HTML bookmark file, or choose an image from your device. Missing icons use clean local fallback symbols. |
+| **Favorites, tags and recent items.** Give your collection a second way to browse beyond its folder structure, and add or remove tags across selected bookmarks. | **Your preferred view.** Switch between list and grid, sort bookmarks, and use light, dark, or system appearance with a custom accent. |
+| **Local backups.** Export standard bookmark HTML or a JSON backup. Preview an import, choose the parent, and add the reviewed items as a separate folder. | **Page icons.** Pick from 84 original AKANE icons with light and dark variants, use a local image, or import compatible icons from a locally exported Firefox HTML bookmark file. |
 
 ## Built for your desktop
 
@@ -51,7 +51,7 @@ The full-tab manager adapts to wide and compact Firefox windows. Navigation, sea
 
 ## Try the extension
 
-**Current distribution:** an unsigned development preview for Firefox Desktop. It is not yet listed on Firefox Add-ons (AMO). Normal permanent installation requires [Mozilla signing](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/).
+**Recommended installation:** Install [AKANE Bookmark Manager from Firefox Add-ons (AMO)](https://addons.mozilla.org/addon/akane-bookmark-manager/). Firefox handles signed updates automatically. The ZIP files on GitHub Releases are unsigned development packages for temporary testing.
 
 1. Download the extension ZIP from [GitHub Releases](https://github.com/AKANE-IA/akane-bookmark-manager-firefox/releases), not the automatically generated source-code archive.
 2. For a safe first test, use a separate Firefox profile or make a native bookmark backup.
@@ -78,7 +78,7 @@ To bring over available site icons:
 
 Choose the HTML file exported by Firefox itself, rather than a backup exported by AKANE. Only supported embedded raster images for existing bookmark addresses are used. This does not restore, move, create, or delete any bookmarks. AKANE ignores remote image links; missing or unsupported icons retain a local fallback.
 
-For individual bookmarks, open the Add or Edit bookmark editor and use **Choose local icon (optional)** under **Page icon**. Supported small raster files include PNG, ICO, JPEG, GIF, and WebP. Use **Use default icon** to remove a locally saved icon for that exact address, or **Keep current icon** to cancel a pending icon change before saving. Bookmarks with the same address share the saved icon.
+For individual bookmarks, open the Add or Edit bookmark editor and use **Choose from AKANE Icons** under **Page icon**. Search 84 bundled icons or filter by Mono and Flat collections. The preview adapts to the theme and is applied on save. You can also choose a local PNG, ICO, JPEG, GIF, or WebP image. Use **Use default icon** to remove a locally saved icon for that exact address, or **Keep current icon** to cancel a pending icon change before saving. Bookmarks with the same address share the saved icon. Custom page icons and AKANE icon choices stay in extension-local storage; bookmark backups do not currently carry these choices.
 
 **Save this page** can also reuse a compatible embedded icon when Firefox supplies one; if none is available, you can use the local icon options above. There are no automatic requests to the bookmarked sites or to external icon providers.
 

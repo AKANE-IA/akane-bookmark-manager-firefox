@@ -1,3 +1,7 @@
+import {AKANE_ICONS} from './akane-icon-catalog.js';
+
+const AKANE_PREFIX = "akane:";
+const AKANE_IDS = new Set(AKANE_ICONS.map(icon => icon.id));
 const MAX_FAVICON_DATA_URL_LENGTH = 64 * 1024;
 const MAX_TOTAL_FAVICON_BYTES = 2 * 1024 * 1024;
 const BASE64_PATTERN = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
@@ -164,6 +168,25 @@ export function safeFaviconData(value) {
   return `data:${mime};base64,${payload}`;
 }
 
+export function akaneIconId(value) {
+  if (typeof value !== "string" || !value.startsWith(AKANE_PREFIX)) return null;
+  const id = value.slice(AKANE_PREFIX.length);
+  return AKANE_IDS.has(id) ? id : null;
+}
+
+export function akaneIconValue(id) {
+  return AKANE_IDS.has(id) ? AKANE_PREFIX + id : null;
+}
+
+export function safeIconValue(value) {
+  return akaneIconId(value) ? value : safeFaviconData(value);
+}
+
+export function iconSource(value, theme) {
+  const id = akaneIconId(value);
+  return id ? `icons/akane/${id}-${theme === "dark" ? "dark" : "light"}.svg` : safeFaviconData(value);
+}
+
 export function normalizeIconUrl(value) {
   if (typeof value !== "string") {
     return null;
@@ -206,7 +229,7 @@ export function mergePageIcons(current, incoming) {
         continue;
       }
       const canonicalUrl = normalizeIconUrl(key);
-      const dataUrl = safeFaviconData(descriptor.value);
+      const dataUrl = safeIconValue(descriptor.value);
       if (canonicalUrl === null || dataUrl === null) {
         skipped += 1;
         continue;
@@ -268,7 +291,7 @@ export function setPageIcon(current, url, value) {
   const { icons } = mergePageIcons(current, {});
   delete icons[key];
   if (value === null) return icons;
-  const data = safeFaviconData(value);
+  const data = safeIconValue(value);
   if (!data) throw new Error("The selected page icon is invalid.");
   const result = mergePageIcons(icons, { [key]: data });
   if (!result.added) throw new Error("The local page icon cache is full. Clear unused images in Import / export.");

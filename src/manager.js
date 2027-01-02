@@ -3,7 +3,9 @@ import {buildSearchIndex,searchBookmarks,findDuplicates,suggestFolders} from './
 
 import {exportBookmarksHtml,exportBackupJson,previewImport,importIntoNewFolder,extractEmbeddedBookmarkIcons} from './transfer.js';
 import {captureMoveUndo,completeMoveUndo,undoMove} from './undo.js';
-import {safeFaviconData,normalizeIconUrl,mergePageIcons,readLocalFavicon,setPageIcon} from './favicons.js';
+import {safeIconValue,normalizeIconUrl,mergePageIcons,readLocalFavicon,setPageIcon} from './favicons.js';
+import {createAkaneGallery,setIconSource,refreshIconThemes} from './akane-gallery.js';
+import {parseTags,updateStoredTags} from './tags.js';
 
 const api=browser, service=createBookmarkService(api.bookmarks);
 const $=id=>document.getElementById(id);
@@ -55,6 +57,7 @@ const usable=id=>Boolean((folderBy(id)||bookmarkBy(id))&&lookup(id)?.type!=='sep
 function applyAppearance(){
   const theme=state.appearance.theme==='system'?(systemTheme.matches?'dark':'light'):state.appearance.theme;
   document.documentElement.dataset.theme=theme;
+  refreshIconThemes();
   const accent=/^#[0-9a-f]{6}$/i.test(state.appearance.accent)?state.appearance.accent:'#ec8e7f';
   document.documentElement.style.setProperty('--accent',accent);
   const rgb=accent.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
@@ -270,9 +273,9 @@ function renderRows(items){
     const url=safeURL(row.url),icon=el('span','','item-icon'+(kind==='folder'?' folder-icon':''));
     icon.setAttribute('aria-hidden','true');
     const fallback=kind==='folder'?'folder':url?'link':'bookmark';
-    const key=kind==='bookmark'?normalizeIconUrl(row.url):null, data=key?safeFaviconData(state.pageIcons[key]):null;
+    const key=kind==='bookmark'?normalizeIconUrl(row.url):null, data=key?safeIconValue(state.pageIcons[key]):null;
     if(data){
-      const picture=el('img','','page-favicon');picture.alt='';picture.referrerPolicy='no-referrer';picture.addEventListener('error',()=>icon.replaceChildren(symbol(fallback)),{once:true});picture.src=data;icon.append(picture);
+      const picture=el('img','','page-favicon');picture.alt='';picture.referrerPolicy='no-referrer';picture.addEventListener('error',()=>icon.replaceChildren(symbol(fallback)),{once:true});setIconSource(picture,data);icon.append(picture);
     }else icon.append(symbol(fallback));
     const content=el('div','','item-content');
     const title=btn(row.title||'Untitled',()=>kind==='folder'?navigate('folder',row.id):openBookmark(row),kind==='folder'?'Open folder '+row.title:'Open '+row.title);title.className='item-title';title.disabled=kind==='bookmark'&&!url;title.title=row.title||'Untitled';
@@ -299,7 +302,12 @@ function renderRows(items){
 }
 function renderControls(){
   const visible=state.selectable;
-  $('selection-tools').hidden=visible.length===0;
+  const taggable=selectedBookmarks().length;
+  $('selection-tools').hidden=visible.length===0&&!state.undoJournal;
+  for(const node of $('selection-tools').querySelectorAll('[data-selection]'))node.hidden=visible.length===0;
+  $('undo-selection').hidden=!state.undoJournal;
+  $('undo-selection').disabled=state.busy||!state.ready;
+  $('tag-selected').disabled=state.busy||state.searchPending||taggable===0;
   $('selected-count').textContent=selected.size?selected.size+' selected':'';
   $('select-all').checked=visible.length>0&&selected.size===visible.length;
   $('select-all').indeterminate=selected.size>0&&!$('select-all').checked;
@@ -317,6 +325,33 @@ function renderControls(){
   $('list-layout').setAttribute('aria-pressed',String(state.layout==='list'));$('grid-layout').setAttribute('aria-pressed',String(state.layout==='grid'));
 }
 function render(){renderSidebar();renderBreadcrumb();renderItems()}
+const selectedBookmarks=()=>[...selected].filter(id=>bookmarkBy(id)&&usable(id));
+const plural=(count,word)=>count+' '+word+(count===1?'':'s');
+function openTagDialog(){
+  const ids=selectedBookmarks();
+  if(state.busy||!state.ready||!ids.length)return;
+  const skipped=selected.size-ids.length;
+  $('tag-form').reset();$('tag-error').textContent='';$('tag-input').removeAttribute('aria-invalid');
+  $('tag-summary').textContent='Applies to '+plural(ids.length,'selected bookmark')+'.'+(skipped?' '+plural(skipped,'selected folder')+' will not be changed.':'');
+  $('tag-dialog').showModal();$('tag-input').focus();
+}
+async function submitTags(event){
+  event.preventDefault();
+  if(state.busy)return;
+  const tags=parseTags($('tag-input').value),mode=$('tag-form').elements.mode.value,ids=selectedBookmarks();
+  $('tag-input').setAttribute('aria-invalid',String(!tags.length));
+  if(!tags.length){$('tag-error').textContent='Enter at least one tag.';$('tag-input').focus();return}
+  if(!ids.length){$('tag-error').textContent='The selected bookmarks are no longer available.';return}
+  $('tag-error').textContent='';
+  let result;
+  const controls=[...$('tag-form').elements];
+  for(const control of controls)control.disabled=true;
+  await mutate(async()=>{result=await updateStoredTags(api.storage.local,ids.map(id=>PREFIX+id),tags,mode)},
+    ()=>(result.changed?'Tags '+(mode==='add'?'added to ':'removed from ')+plural(result.changed,'bookmark')+'.':'No tag changes were needed.'),
+    ()=>{$('tag-dialog').close();selected.clear();render()},
+    error=>$('tag-error').textContent=error?.message||'Could not save the tags.');
+  for(const control of controls)control.disabled=false;
+}
 async function openBookmark(row){const url=safeURL(row.url);if(!url){message('This address is not HTTP or HTTPS and cannot be opened here.',true);return}
   try{await api.tabs.create({url:url.href})}catch(error){fail(error)}
 }
@@ -419,21 +454,27 @@ async function performUndo(){
 function closeEditor(){state.editor=null;$('details').hidden=true;$('details').replaceChildren()}
 function renderBookmarkIconField(form,editor,url){
   const section=el('section','','transfer-block page-icon-block');
-  section.append(el('h3','Page icon'),el('p','Firefox keeps its own icon cache private. Use Page icons or Import / export to add existing icons in bulk, or choose a local image here. No sites are contacted. Identical bookmark addresses share this icon.','helper'));
+  section.append(el('h3','Page icon'),el('p','Firefox keeps its own icon cache private. Use Page icons or Import / export to add existing icons in bulk, or pick an AKANE icon or local image here (enter a website address first). No sites are contacted. Identical bookmark addresses share this icon.','helper'));
   const preview=el('span','','item-icon'),picture=el('img','','page-favicon');picture.alt='Local icon preview';picture.referrerPolicy='no-referrer';
   picture.addEventListener('error',()=>{if(picture.parentNode===preview)preview.replaceChildren(symbol('link'))});section.append(preview);
-  const label=el('label','Choose local icon (optional)','field'),file=el('input');file.id='bookmark-icon-file';file.type='file';file.accept='.png,.ico,.jpg,.jpeg,.gif,.webp,image/png,image/x-icon,image/vnd.microsoft.icon,image/jpeg,image/gif,image/webp';label.append(file);section.append(label);
+  const gallery=createAkaneGallery((value,name)=>{
+    if(state.busy||!key())return;
+    token++;reading=false;pending=value;file.value='';selectionKey=key();feedback.textContent=name+' selected. Save the bookmark to apply it.';feedback.classList.remove('error');update();editor.updateControls?.();
+  });
+  section.append(gallery.element);
+  const label=el('label','Or choose a local image (optional)','field'),file=el('input');file.id='bookmark-icon-file';file.type='file';file.accept='.png,.ico,.jpg,.jpeg,.gif,.webp,image/png,image/x-icon,image/vnd.microsoft.icon,image/jpeg,image/gif,image/webp';label.append(file);section.append(label);
   const feedback=el('p','','helper');feedback.setAttribute('role','status');section.append(feedback);
   let pending,selectionKey=null,reading=false,token=0;
   const key=()=>normalizeIconUrl(normalizeBookmarkURL(url.value)?.href);
-  const existing=()=>key()?safeFaviconData(state.pageIcons[key()]):null;
+  const existing=()=>key()?safeIconValue(state.pageIcons[key()]):null;
   const remove=btn('Use default icon',()=>{pending=null;file.value='';selectionKey=key();feedback.textContent='The default icon will be used when you save.';feedback.classList.remove('error');update()});
   remove.id='bookmark-icon-remove';
   const reset=btn('Keep current icon',()=>{pending=undefined;file.value='';selectionKey=key();feedback.textContent='';feedback.classList.remove('error');update()});
   section.append(remove,reset);form.append(section);
   function update(){
     const address=key(),data=pending===undefined?existing():pending;
-    if(data){if(picture.parentNode!==preview)preview.replaceChildren(picture);if(picture.src!==data)picture.src=data}else if(picture.parentNode===preview||!preview.firstChild)preview.replaceChildren(symbol('link'));
+    if(data){if(picture.parentNode!==preview)preview.replaceChildren(picture);setIconSource(picture,data)}else if(picture.parentNode===preview||!preview.firstChild)preview.replaceChildren(symbol('link'));
+    gallery.update({disabled:state.busy||reading||!address,value:data});
     file.disabled=state.busy||reading||!address;remove.disabled=state.busy||reading||!data;reset.disabled=state.busy||reading||pending===undefined;
   }
   url.addEventListener('input',()=>{
@@ -464,6 +505,7 @@ async function saveBookmarkIcon(address,value){
 function openEditor(mode,target=null){
   if(state.busy||!state.ready)return;
   const editor=state.editor={mode,target},pane=$('details');pane.hidden=false;pane.replaceChildren();
+  pane.classList.toggle('selection-editor',mode==='move');
   const labels={add:'Add bookmark',edit:'Edit bookmark',folder:'Create folder',category:'Create category',rename:'Rename folder',move:'Move items',settings:'Settings',transfer:'Import / export','page-icons':'Page icons'};
   const header=el('div','','details-header'),close=iconButton('x','',closeEditor,'Close editor');header.append(el('h2',labels[mode]),close);pane.append(header);
   if(mode==='settings'){renderSettings(pane);return}
@@ -570,7 +612,7 @@ function openEditor(mode,target=null){
     if(title&&!name){errors.textContent='Enter a title.';title.focus();return}
     if(destination&&!canDestination(parentId)){errors.textContent='Select a valid destination.';destination.focus();return}
     if(mode==='move'){moveItems(target,parentId);return}
-    const normalizedTags=tags?[...new Set(tags.value.split(',').map(t=>t.trim()).filter(Boolean))].slice(0,30).map(t=>t.slice(0,80)):[];
+    const normalizedTags=tags?parseTags(tags.value):[];
     const metadata={tags:normalizedTags,favorite:Boolean(favorite?.checked)},iconSelection=iconField?.selection(address);
     let iconError=null;
     const applyIcon=async()=>{try{await saveBookmarkIcon(address,iconSelection)}catch(error){iconError=error?.message||'Page icon could not be saved.'}};
@@ -599,6 +641,7 @@ function openEditor(mode,target=null){
   });
   editor.updateControls();
   (url||title||destination)?.focus();
+  if(mode==='move')pane.scrollIntoView({block:'nearest'});
 }
 function field(form,labelText,type,value){
   const label=el('label',labelText,'field'),input=el('input');input.type=type;input.value=value;label.append(input);form.append(label);return input;
@@ -848,6 +891,12 @@ $('undo-move').addEventListener('click',performUndo);
 $('select-all').addEventListener('change',()=>{selected.clear();if($('select-all').checked)for(const id of state.selectable)selected.add(id);renderPage()});
 $('clear-selected').addEventListener('click',()=>{selected.clear();renderPage()});
 $('move-selected').addEventListener('click',()=>openEditor('move',[...selected]));
+$('tag-selected').addEventListener('click',openTagDialog);
+$('tag-form').addEventListener('submit',submitTags);
+$('tag-cancel').addEventListener('click',()=>$('tag-dialog').close());
+$('tag-dialog').addEventListener('cancel',event=>{if(state.busy)event.preventDefault()});
+$('undo-selection').addEventListener('click',async()=>{await performUndo();if($('status').classList.contains('error'))$('status').scrollIntoView({block:'nearest'})});
+new ResizeObserver(()=>{const height=$('selection-tools').offsetHeight;document.documentElement.style.setProperty('--selection-offset',height?height+8+'px':'0px')}).observe($('selection-tools'));
 $('delete-selected').addEventListener('click',()=>confirmDelete([...selected]));
 document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!event.target.matches?.('input,textarea,select,[contenteditable]')){event.preventDefault();$('search').focus()}});
 try{await loadAppearance();await refresh()}catch(error){fail(error);renderControls()}
